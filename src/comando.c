@@ -3,7 +3,6 @@
 #include <string.h>
 #include <ctype.h>
 #include "comando.h"
-#include "arvore.h"
 
 // -------------------------------------------------------------
 // Operações da Fila FIFO (Simplesmente Encadeada)

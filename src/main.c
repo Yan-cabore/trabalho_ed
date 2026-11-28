@@ -3,9 +3,7 @@
 #include <string.h>
 #include "pessoa.h"
 #include "pet.h"
-#include "arvore.h"
 #include "comando.h"
-#include "hash.h"
 
 // Caminhos dos arquivos de dados persistentes e do script em lote
 #define ARQ_PESSOA "pessoa.txt"
