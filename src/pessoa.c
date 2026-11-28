@@ -4,6 +4,7 @@
 
 #include "pessoa.h"
 #include "pet.h" // Para checar a integridade referencial com possui_pets_associados()
+#include "arvore_pessoa.h" // Necessário para usar a árvore de pessoas aqui dentro
 
 // -------------------------------------------------------------
 // Inicialização e Busca
@@ -233,4 +234,28 @@ int salvar_pessoas_arquivo(NoPessoa *head, const char *filepath) {
     fclose(arq);
 
     return 1;
+}
+
+// função de listagem ordenada de pessoas via árvore binária
+void processar_select_pessoa_order_by_nome(NoPessoa *head_pessoa) {
+    NoArvorePessoa *raiz = NULL;
+    NoPessoa *atual = head_pessoa;
+
+    // 1. Percorre a lista duplamente encadeada e insere os dados na árvore
+    while (atual != NULL) {
+        raiz = inserir_arvore_pessoa(raiz, atual->info);
+        atual = atual->prox;
+    }
+
+    // 2. Exibe os dados ordenados alfabeticamente pela árvore
+    printf("\n--- PESSOAS ORDENADAS POR NOME (ÁRVORE BINÁRIA) ---\n");
+    if (raiz == NULL) {
+        printf("Nenhuma pessoa cadastrada.\n");
+    } else {
+        exibir_arvore_pessoa_em_ordem(raiz);
+    }
+    printf("----------------------------------------------------\n");
+
+    // 3. Libera a árvore da memória (a lista encadeada original continua intacta)
+    liberar_arvore_pessoa(raiz);
 }

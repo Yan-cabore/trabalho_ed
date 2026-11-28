@@ -56,4 +56,7 @@ int carregar_pessoas_arquivo(NoPessoa **head, const char *filepath);
 
 int salvar_pessoas_arquivo(NoPessoa *head, const char *filepath);
 
+// Protótipo da função de listagem ordenada por árvore binária
+void processar_select_pessoa_order_by_nome(NoPessoa *head_pessoa);
+
 #endif

@@ -4,6 +4,8 @@
 
 #include "pet.h"
 #include "pessoa.h"
+#include "arvore_pet.h" // Necessário para usar a árvore de pets aqui dentro
+#include "arvore_tipo_pet.h" // Necessário para usar a árvore de tipo de pet aqui dentro
 
 // =============================================================
 // SEÇÃO 1: MÓDULO TIPO_PET
@@ -233,6 +235,30 @@ int salvar_tipos_pet_arquivo(NoTipoPet *head, const char *filepath) {
     fclose(arq);
 
     return 1;
+}
+
+//  função de listagem ordenada de tipos de pet via árvore binária
+void processar_select_tipo_pet_order_by_descricao(NoTipoPet *head_tipo_pet) {
+    NoArvoreTipoPet *raiz = NULL;
+    NoTipoPet *atual = head_tipo_pet;
+
+    // 1. Percorre a lista encadeada de tipos de pet e insere na árvore
+    while (atual != NULL) {
+        raiz = inserir_arvore_tipo_pet(raiz, atual->info);
+        atual = atual->prox;
+    }
+
+    // 2. Exibe os dados ordenados alfabeticamente pela descrição do tipo de pet
+    printf("\n--- TIPOS DE PET ORDENADOS POR DESCRIÇÃO (ÁRVORE BINÁRIA) ---\n");
+    if (raiz == NULL) {
+        printf("Nenhum tipo de pet cadastrado.\n");
+    } else {
+        exibir_arvore_tipo_pet_em_ordem(raiz);
+    }
+    printf("--------------------------------------------------------------\n");
+
+    // 3. Libera a árvore da memória (a lista encadeada original permanece intacta)
+    liberar_arvore_tipo_pet(raiz);
 }
 
 // =============================================================
@@ -518,4 +544,28 @@ int salvar_pets_arquivo(NoPet *head, const char *filepath) {
     fclose(arq);
 
     return 1;
+}
+
+//  função de listagem ordenada de pets via árvore binária
+void processar_select_pet_order_by_nome(NoPet *head_pet) {
+    NoArvorePet *raiz = NULL;
+    NoPet *atual = head_pet;
+
+    // 1. Percorre a lista duplamente encadeada de pets e insere na árvore
+    while (atual != NULL) {
+        raiz = inserir_arvore_pet(raiz, atual->info);
+        atual = atual->prox;
+    }
+
+    // 2. Exibe os dados ordenados alfabeticamente pelo nome do pet
+    printf("\n--- PETS ORDENADOS POR NOME (ÁRVORE BINÁRIA) ---\n");
+    if (raiz == NULL) {
+        printf("Nenhum pet cadastrado.\n");
+    } else {
+        exibir_arvore_pet_em_ordem(raiz);
+    }
+    printf("----------------------------------------------\n");
+
+    // 3. Libera a árvore da memória (a lista encadeada original permanece intacta)
+    liberar_arvore_pet(raiz);
 }

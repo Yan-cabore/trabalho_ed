@@ -55,6 +55,9 @@ int carregar_tipos_pet_arquivo(NoTipoPet **head, const char *filepath);
 
 int salvar_tipos_pet_arquivo(NoTipoPet *head, const char *filepath);
 
+// Protótipo da função de listagem ordenada de tipos de pet via árvore binária
+void processar_select_tipo_pet_order_by_descricao(NoTipoPet *head_tipo_pet);
+
 // -------------------------------------------------------------
 // Protótipos para Pet (com Validação de Chaves Estrangeiras)
 // -------------------------------------------------------------
@@ -76,5 +79,8 @@ void liberar_lista_pet(NoPet **head);
 int carregar_pets_arquivo(NoPet **head, const char *filepath);
 
 int salvar_pets_arquivo(NoPet *head, const char *filepath);
+
+// Protótipo da função de listagem ordenada de pets via árvore binária
+void processar_select_pet_order_by_nome(NoPet *head_pet);
 
 #endif
