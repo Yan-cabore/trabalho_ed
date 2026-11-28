@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include "arvore_pessoa.h"
 
 // Insere na árvore comparando alfabeticamente os nomes das pessoas

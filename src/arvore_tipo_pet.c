@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include "arvore_tipo_pet.h"
 
 NoArvoreTipoPet* inserir_arvore_tipo_pet(NoArvoreTipoPet *raiz, TipoPet tp) {

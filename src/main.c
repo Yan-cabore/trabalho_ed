@@ -6,10 +6,10 @@
 #include "comando.h"
 
 // Caminhos dos arquivos de dados persistentes e do script em lote
-#define ARQ_PESSOA "pessoa.txt"
-#define ARQ_TIPO_PET "tipo_pet.txt"
-#define ARQ_PET "pet.txt"
-#define ARQ_SCRIPT "script.sql"
+#define ARQ_PESSOA "data/pessoa.txt"
+#define ARQ_TIPO_PET "data/tipo_pet.txt"
+#define ARQ_PET "data/pet.txt"
+#define ARQ_SCRIPT "data/script.sql"
 
 void exibir_menu(void) {
     printf("\n====================================================\n");
@@ -30,9 +30,6 @@ int main(void) {
     NoTipoPet *head_tipo = criar_lista_tipo_pet();
     NoPet *head_pet = criar_lista_pet();
 
-    // 2. Inicializacao da Tabela Hash (Interface para integracao do seu colega)
-    TabelaHash *hash_tabela = criar_hash(101);
-
     printf("Carregando dados persistentes do disco...\n");
     carregar_pessoas_arquivo(&head_pessoa, ARQ_PESSOA);
     carregar_tipos_pet_arquivo(&head_tipo, ARQ_TIPO_PET);
@@ -40,43 +37,30 @@ int main(void) {
     printf("Carga inicial concluida com sucesso.\n");
 
     int opcao = -1;
-    char buffer_cmd;
+    char buffer_cmd[MAX_SQL];
 
     while (opcao != 0) {
         exibir_menu();
         if (scanf("%d", &opcao) != 1) {
-            while (getchar() != '\n');
+            int caractere;
+            while ((caractere = getchar()) != '\n' && caractere != EOF) {
+            }
             continue;
         }
-        while (getchar() != '\n'); // Limpa o \n apos a leitura do inteiro
+        int caractere;
+        while ((caractere = getchar()) != '\n' && caractere != EOF) {
+        }
 
         switch (opcao) {
             case 1: {
                 printf("\n--- PROCESSANDO ARQUIVO DE SCRIPT SQL ---\n");
                 FilaComando *f_geral = criar_fila();
-                FilaComando *f_pessoa = criar_fila();
-                FilaComando *f_tipo = criar_fila();
-                FilaComando *f_pet = criar_fila();
 
-                if (ler_script_arquivo(ARQ_SCRIPT, f_geral)) {
-                    // Triagem: Fila Geral -> Filas Especificas
-                    triar_fila_geral(f_geral, f_pessoa, f_tipo, f_pet);
-
-                    // Execucao sequencial das Filas Especificas
-                    printf("\n>>> Executando Fila Especifica: PESSOA <<<\n");
-                    executar_fila_especifica(f_pessoa, &head_pessoa, &head_tipo, &head_pet);
-
-                    printf("\n>>> Executando Fila Especifica: TIPO_PET <<<\n");
-                    executar_fila_especifica(f_tipo, &head_pessoa, &head_tipo, &head_pet);
-
-                    printf("\n>>> Executando Fila Especifica: PET <<<\n");
-                    executar_fila_especifica(f_pet, &head_pessoa, &head_tipo, &head_pet);
+                if (f_geral != NULL && ler_script_arquivo(ARQ_SCRIPT, f_geral)) {
+                    executar_fila_especifica(f_geral, &head_pessoa, &head_tipo, &head_pet);
                 }
 
                 liberar_fila(f_geral);
-                liberar_fila(f_pessoa);
-                liberar_fila(f_tipo);
-                liberar_fila(f_pet);
                 break;
             }
 
@@ -103,9 +87,9 @@ int main(void) {
                 break;
 
             case 4:
-                exibir_pessoas_ordenado(head_pessoa);
-                exibir_tipos_pet_ordenado(head_tipo);
-                exibir_pets_ordenado(head_pet);
+                processar_select_pessoa_order_by_nome(head_pessoa);
+                processar_select_tipo_pet_order_by_descricao(head_tipo);
+                processar_select_pet_order_by_nome(head_pet);
                 break;
 
             case 0:
@@ -126,8 +110,6 @@ int main(void) {
     liberar_lista_pessoa(&head_pessoa);
     liberar_lista_tipo_pet(&head_tipo);
     liberar_lista_pet(&head_pet);
-    liberar_hash(hash_tabela);
-
     printf("Programa finalizado.\n");
     return 0;
 }

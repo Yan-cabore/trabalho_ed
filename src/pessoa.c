@@ -191,7 +191,7 @@ int carregar_pessoas_arquivo(NoPessoa **head, const char *filepath) {
     }
 
     Pessoa p;
-    char linha;
+    char linha[512];
 
     while (fgets(linha, sizeof(linha), arq) != NULL) {
         // Leitura formatada no padrão CSV (codigo;nome;fone;data_nascimento;endereco)

@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include "arvore_pet.h"
 
 NoArvorePet* inserir_arvore_pet(NoArvorePet *raiz, Pet p) {
@@ -16,9 +17,9 @@ NoArvorePet* inserir_arvore_pet(NoArvorePet *raiz, Pet p) {
 
     // Compara alfabeticamente os nomes
     if (strcasecmp(p.nome, raiz->info.nome) < 0) {
-        raiz->esq = inserir_na_arvore_pet(raiz->esq, p);
+        raiz->esq = inserir_arvore_pet(raiz->esq, p);
     } else {
-        raiz->dir = inserir_na_arvore_pet(raiz->dir, p);
+        raiz->dir = inserir_arvore_pet(raiz->dir, p);
     }
 
     return raiz;

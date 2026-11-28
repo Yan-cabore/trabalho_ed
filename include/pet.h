@@ -47,7 +47,11 @@ int inserir_tipo_pet(NoTipoPet **head, TipoPet tp);
 
 NoTipoPet* buscar_tipo_pet_por_codigo(NoTipoPet *head, int codigo);
 
+int atualizar_tipo_pet(NoTipoPet *head, TipoPet tp);
+
 int remover_tipo_pet(NoTipoPet **head, int codigo, NoPet *head_pet);
+
+void exibir_tipos_pet(NoTipoPet *head);
 
 void liberar_lista_tipo_pet(NoTipoPet **head);
 
@@ -73,6 +77,8 @@ int atualizar_pet(NoPet *head_pet, Pet p, NoPessoa *head_pessoa, NoTipoPet *head
 int remover_pet(NoPet **head, int codigo);
 
 int possui_pets_associados(NoPet *head_pet, int codigo_pes);
+
+void exibir_pets(NoPet *head);
 
 void liberar_lista_pet(NoPet **head);
 
