@@ -544,6 +544,7 @@ int salvar_pets_arquivo(NoPet *head, const char *filepath) {
     fclose(arq);
 
     return 1;
+<<<<<<< HEAD
 }
 
 //  função de listagem ordenada de pets via árvore binária
@@ -568,4 +569,6 @@ void processar_select_pet_order_by_nome(NoPet *head_pet) {
 
     // 3. Libera a árvore da memória (a lista encadeada original permanece intacta)
     liberar_arvore_pet(raiz);
+=======
+>>>>>>> 0dd1d96 (fix: corrigido erro de sintaxe)
 }
