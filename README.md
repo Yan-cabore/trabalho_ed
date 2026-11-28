@@ -1,6 +1,6 @@
 # 🐾 MiniRegistro em C
 
-**Processador de Comandos SQL-like com Filas, Listas e Árvores**
+**Minigerenciador de pessoas e pets com comandos SQL-like**
 
 Projeto desenvolvido para a disciplina de **Estrutura de Dados**, do curso de Engenharia da Computação do Instituto Federal do Ceará (IFCE) – Campus Fortaleza.
 
@@ -8,59 +8,89 @@ Alunos responsáveis:
 - Carlos Yan Matos Ferreira
 - Guilherme Alves Fonseca
 
-O sistema consiste em um minigerenciador de banco de dados desenvolvido em linguagem C para cadastro e controle de **Pessoas**, **Tipos de Pets** e **Pets**. O processamento é realizado por meio de scripts de comandos inspirados em SQL, utilizando uma arquitetura baseada em filas, listas duplamente encadeadas, tabelas hash e árvores binárias.
+O MiniRegistro é um projeto acadêmico em C para cadastro e consulta de **Pessoas**, **Tipos de Pets** e **Pets**. Os dados são mantidos em listas duplamente encadeadas, e os comandos SQL-like são organizados em filas. Uma árvore binária de busca (BST) é usada para exibir registros ordenados.
+
+> **Estado do projeto:** esta documentação descreve o código presente no repositório. A tabela hash ainda não foi implementada, e há diferenças entre os caminhos e a configuração de compilação e a estrutura atual dos arquivos (detalhadas abaixo).
 
 ---
 
 ## 📌 Funcionalidades Principais
 
 ### Persistência de Dados
-- Carga inicial dos arquivos de dados para **listas duplamente encadeadas** ao iniciar a aplicação.
-- Salvamento automático dos dados ao encerrar a aplicação.
+- O programa tenta carregar `pessoa.txt`, `tipo_pet.txt` e `pet.txt` para as respectivas listas ao iniciar.
+- Ao escolher a opção de saída, grava os registros nesses arquivos.
+- Os arquivos são abertos por caminhos relativos ao diretório de execução. Se não existirem, o código tenta criá-los.
+- Os formatos usados são separados por ponto e vírgula:
+  - Pessoa: `codigo;nome;fone;data_nascimento;endereco`
+  - Tipo de pet: `codigo;descricao`
+  - Pet: `codigo;codigo_pes;nome;codigo_tipo_pet`
 
 ### Ingestão e Validação de Scripts
-- Leitura de scripts SQL-like (`INSERT`, `UPDATE`, `DELETE` e `SELECT`) por meio de arquivos ou terminal.
-- Filtragem de comandos sintaticamente e semanticamente válidos.
+- O parser reconhece comandos SQL-like para as entidades `pessoa`, `tipo_pet` e `pet`.
+- O script de exemplo está em `data/script.sql`.
+- O parser reconhece `INSERT`, `UPDATE`, `DELETE` e `SELECT`, mas o executor atualmente realiza **inserções, exclusões e consultas**. O caminho de execução de `UPDATE` ainda não está implementado.
+- A sintaxe aceita é limitada e não corresponde a um parser SQL completo.
 
 ### Processamento Orientado a Filas
 
-O processamento dos comandos ocorre em três etapas:
+No processamento de um script, o código:
 
-1. Inserção na **Fila Geral de Comandos**.
-2. Validação e triagem para **Filas Específicas de Operação** (`Pessoa`, `Tipo_Pet` e `Pet`).
-3. Execução ordenada das operações sobre as listas duplamente encadeadas.
+1. Lê e enfileira os comandos reconhecidos em uma fila geral.
+2. Distribui os comandos para filas específicas por entidade (`Pessoa`, `Tipo_Pet` e `Pet`).
+3. Executa as filas de entidades nessa ordem, aplicando as operações às listas.
 
-### Integridade Referencial e Validações em O(1)
+### Integridade dos Registros
 
-- **Unicidade de códigos:** cada registro deve possuir um código único.
-- **Validação de chaves estrangeiras:** os códigos `codigo_pes` e `codigo_tipo_pet` devem corresponder a registros existentes.
-- **Restrição de remoção:** não permite remover proprietários que possuam pets associados sem o devido tratamento.
-- **Tabela Hash:** indexação dos códigos para consultas e verificações rápidas, com complexidade média O(1).
+- As inserções verificam a unicidade dos códigos de pessoas, tipos de pets e pets.
+- Ao inserir um pet, o código da pessoa proprietária e o código do tipo precisam corresponder a registros existentes.
+- A remoção de uma pessoa ou de um tipo de pet é recusada quando ainda existem pets associados.
+- Essas verificações percorrem as listas; **não há indexação hash nem garantia de consultas em O(1)**.
 
 ### Ordenação com Árvore Binária de Busca (BST)
 
-- Consultas do tipo `SELECT ... ORDER BY nome` constroem uma árvore binária de busca (BST) a partir dos registros armazenados na lista.
-- O percurso *in-order* da árvore permite exibir os resultados em ordem alfabética.
+- As consultas ordenadas constroem uma BST temporária a partir dos registros da lista.
+- O percurso *in-order* exibe pessoas e pets por nome e tipos de pets por descrição.
+- A árvore é liberada após a exibição.
+
+### Tabela Hash — planejada, ainda não implementada
+
+Os arquivos `include/hash.h` e `src/hash.c` existem, mas estão vazios. `main.c` contém referências preparadas para criar e liberar uma tabela hash; sem a implementação e as declarações correspondentes, ela não indexa registros nem participa das validações.
 
 ---
 
 ## 📁 Estrutura do Projeto
 
-A aplicação está organizada de maneira modular, separando as declarações em arquivos de cabeçalho (`.h`) e suas respectivas implementações (`.c`).
+Os cabeçalhos ficam em `include/`, as implementações em `src/` e o script de exemplo em `data/`.
 
 ```text
 .
+├── include/
+│   ├── arvore.h
+│   ├── comando.h
+│   ├── hash.h
+│   ├── pessoa.h
+│   └── pet.h
 ├── src/
-│   ├── main.c              # Ponto de entrada, carga, fluxo principal e encerramento
-│   ├── pessoa.h / .c      # Entidade Pessoa, lista duplamente encadeada e arquivos
-│   ├── pet.h / .c         # Entidades Tipo_Pet e Pet, integridade e listas
-│   ├── comando.h / .c     # Parser, validação de sintaxe e filas de operação
-│   ├── arvore.h / .c      # Árvore Binária de Busca (BST) para exibição ordenada
-│   └── hash.h / .c        # Tabela Hash para indexação rápida e validação de chaves
+│   ├── arvore.c            # BST e exibição ordenada
+│   ├── comando.c           # Filas, parser e execução dos comandos
+│   ├── hash.c              # Vazio; implementação planejada
+│   ├── main.c              # Menu e fluxo principal
+│   ├── pessoa.c            # Lista e persistência de pessoas
+│   └── pet.c               # Listas, integridade e persistência de tipos e pets
 │
-├── data/                   # Arquivos de dados persistidos (.txt ou .dat)
-├── script.sql              # Exemplo de script de comandos SQL-like
-├── Makefile                # Automação da compilação
-├── .gitignore              # Arquivos ignorados pelo Git (*.o, binários, .vscode/)
-└── README.md               # Documentação do projeto
+├── data/
+│   └── script.sql          # Script de exemplo
+├── makefile                # Configuração de compilação
+├── .gitignore
+└── README.md
 ```
+
+## ▶️ Menu do programa
+
+O menu definido em `src/main.c` oferece opções para processar o script, digitar um comando, exibir as listas, exibir os registros ordenados e salvar os dados ao sair.
+
+## ⚠️ Observações sobre execução e compilação
+
+- O programa procura `script.sql` no diretório de execução, mas o script versionado está em `data/script.sql`. Os arquivos de persistência também são procurados no diretório de execução, não dentro de `data/`.
+- O `makefile` lista fontes como `main.c` na raiz, enquanto os arquivos estão em `src/`; os cabeçalhos, por sua vez, estão em `include/`. Portanto, a configuração atual não corresponde à estrutura do repositório e não deve ser considerada um comando de compilação pronto.
+- A integração da tabela hash também está incompleta. O código precisa ser alinhado antes de se afirmar que a compilação e a execução estão prontas no estado atual.
