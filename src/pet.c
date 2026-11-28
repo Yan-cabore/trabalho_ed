@@ -1,4 +1,3 @@
-```
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -520,4 +519,3 @@ int salvar_pets_arquivo(NoPet *head, const char *filepath) {
 
     return 1;
 }
-```
