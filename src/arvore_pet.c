@@ -15,7 +15,6 @@ NoArvorePet* inserir_arvore_pet(NoArvorePet *raiz, Pet p) {
         return novo;
     }
 
-    // Compara alfabeticamente os nomes
     if (strcasecmp(p.nome, raiz->info.nome) < 0) {
         raiz->esq = inserir_arvore_pet(raiz->esq, p);
     } else {
@@ -28,13 +27,13 @@ NoArvorePet* inserir_arvore_pet(NoArvorePet *raiz, Pet p) {
 void exibir_arvore_pet_em_ordem(NoArvorePet *raiz) {
     if (raiz != NULL) {
         exibir_arvore_pet_em_ordem(raiz->esq);
-        
+
         printf("Codigo: %d | Dono: %d | Nome: %s | Tipo: %d\n",
                raiz->info.codigo,
                raiz->info.codigo_pes,
                raiz->info.nome,
                raiz->info.codigo_tipo_pet);
-               
+
         exibir_arvore_pet_em_ordem(raiz->dir);
     }
 }

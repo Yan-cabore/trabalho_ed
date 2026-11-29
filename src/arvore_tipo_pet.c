@@ -15,7 +15,6 @@ NoArvoreTipoPet* inserir_arvore_tipo_pet(NoArvoreTipoPet *raiz, TipoPet tp) {
         return novo;
     }
 
-    // Compara alfabeticamente os nomes
     if (strcasecmp(tp.descricao, raiz->info.descricao) < 0) {
         raiz->esq = inserir_arvore_tipo_pet(raiz->esq, tp);
     } else {
@@ -28,11 +27,11 @@ NoArvoreTipoPet* inserir_arvore_tipo_pet(NoArvoreTipoPet *raiz, TipoPet tp) {
 void exibir_arvore_tipo_pet_em_ordem(NoArvoreTipoPet *raiz) {
     if (raiz != NULL) {
         exibir_arvore_tipo_pet_em_ordem(raiz->esq);
-        
+
         printf("Codigo: %d | Descrição: %s\n",
                raiz->info.codigo,
                raiz->info.descricao);
-               
+
         exibir_arvore_tipo_pet_em_ordem(raiz->dir);
     }
 }

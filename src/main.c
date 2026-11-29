@@ -22,10 +22,6 @@ typedef struct {
     NoPet *pets;
 } DadosAplicacao;
 
-/*
- * Lê uma linha sem deixar o restante de uma entrada grande no stdin.
- * Retorna 1 para uma linha válida, 0 para EOF e -1 se a linha for longa.
- */
 static int ler_linha(char *buffer, size_t capacidade) {
     size_t tamanho;
     int caractere;
@@ -149,7 +145,7 @@ static void processar_script(DadosAplicacao *dados) {
 
     printf("\nProcessando o script %s...\n", ARQ_SCRIPT);
     if (ler_script_arquivo(ARQ_SCRIPT, fila)) {
-        /* Executa na ordem do arquivo para preservar dependências entre comandos. */
+
         executar_fila_especifica(
             fila, &dados->pessoas, &dados->tipos_pet, &dados->pets);
     }

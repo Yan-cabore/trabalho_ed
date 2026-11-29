@@ -3,12 +3,8 @@
 #include <string.h>
 
 #include "pessoa.h"
-#include "pet.h" // Para checar a integridade referencial com possui_pets_associados()
-#include "arvore_pessoa.h" // Necessário para usar a árvore de pessoas aqui dentro
-
-// -------------------------------------------------------------
-// Inicialização e Busca
-// -------------------------------------------------------------
+#include "pet.h"
+#include "arvore_pessoa.h"
 
 NoPessoa* criar_lista_pessoa(void) {
     return NULL;
@@ -28,17 +24,11 @@ NoPessoa* buscar_pessoa_por_codigo(NoPessoa *head, int codigo) {
     return NULL;
 }
 
-// -------------------------------------------------------------
-// Operações da Lista Duplamente Encadeada
-// -------------------------------------------------------------
-
-// Insere uma nova pessoa no final da lista garantindo a unicidade do código
 int inserir_pessoa(NoPessoa **head, Pessoa p) {
     if (head == NULL) {
         return 0;
     }
 
-    // Regra de Negócio: O código de pessoa não pode se repetir
     if (buscar_pessoa_por_codigo(*head, p.codigo) != NULL) {
         printf("Erro: Ja existe uma pessoa cadastrada com o codigo %d.\n", p.codigo);
         return 0;
@@ -71,7 +61,6 @@ int inserir_pessoa(NoPessoa **head, Pessoa p) {
     return 1;
 }
 
-// Atualiza os dados de uma pessoa existente na lista
 int atualizar_pessoa(NoPessoa *head, Pessoa p) {
     NoPessoa *no = buscar_pessoa_por_codigo(head, p.codigo);
 
@@ -99,7 +88,6 @@ int atualizar_pessoa(NoPessoa *head, Pessoa p) {
     return 1;
 }
 
-// Remove uma pessoa ajustando os ponteiros duplos e verificando vínculos
 int remover_pessoa(NoPessoa **head, int codigo, NoPet *head_pet) {
     if (head == NULL || *head == NULL) {
         return 0;
@@ -112,7 +100,6 @@ int remover_pessoa(NoPessoa **head, int codigo, NoPet *head_pet) {
         return 0;
     }
 
-    // Regra de Negócio: Impede remoção de dono que possui pets cadastrados
     if (possui_pets_associados(head_pet, codigo)) {
         printf("Erro de Integridade: Nao e possivel remover a pessoa (%d) pois ela possui pet(s) associado(s).\n", codigo);
         return 0;
@@ -121,7 +108,7 @@ int remover_pessoa(NoPessoa **head, int codigo, NoPet *head_pet) {
     if (no->ant != NULL) {
         no->ant->prox = no->prox;
     } else {
-        *head = no->prox; // Atualiza a cabeça da lista se for o primeiro nó
+        *head = no->prox;
     }
 
     if (no->prox != NULL) {
@@ -173,15 +160,11 @@ void liberar_lista_pessoa(NoPessoa **head) {
     *head = NULL;
 }
 
-// -------------------------------------------------------------
-// Persistência em Arquivo (Carga Inicial e Sincronização)
-// -------------------------------------------------------------
-
 int carregar_pessoas_arquivo(NoPessoa **head, const char *filepath) {
     FILE *arq = fopen(filepath, "r");
 
     if (arq == NULL) {
-        arq = fopen(filepath, "w"); // Cria o arquivo caso não exista na pasta data/
+        arq = fopen(filepath, "w");
 
         if (arq != NULL) {
             fclose(arq);
@@ -194,7 +177,7 @@ int carregar_pessoas_arquivo(NoPessoa **head, const char *filepath) {
     char linha[512];
 
     while (fgets(linha, sizeof(linha), arq) != NULL) {
-        // Leitura formatada no padrão CSV (codigo;nome;fone;data_nascimento;endereco)
+
         if (sscanf(linha, "%d;%99[^;];%99[^;];%10[^;];%99[^\n]",
                    &p.codigo,
                    p.nome,
@@ -236,18 +219,15 @@ int salvar_pessoas_arquivo(NoPessoa *head, const char *filepath) {
     return 1;
 }
 
-// função de listagem ordenada de pessoas via árvore binária
 void processar_select_pessoa_order_by_nome(NoPessoa *head_pessoa) {
     NoArvorePessoa *raiz = NULL;
     NoPessoa *atual = head_pessoa;
 
-    // 1. Percorre a lista duplamente encadeada e insere os dados na árvore
     while (atual != NULL) {
         raiz = inserir_arvore_pessoa(raiz, atual->info);
         atual = atual->prox;
     }
 
-    // 2. Exibe os dados ordenados alfabeticamente pela árvore
     printf("\n--- PESSOAS ORDENADAS POR NOME (ÁRVORE BINÁRIA) ---\n");
     if (raiz == NULL) {
         printf("Nenhuma pessoa cadastrada.\n");
@@ -256,6 +236,5 @@ void processar_select_pessoa_order_by_nome(NoPessoa *head_pessoa) {
     }
     printf("----------------------------------------------------\n");
 
-    // 3. Libera a árvore da memória (a lista encadeada original continua intacta)
     liberar_arvore_pessoa(raiz);
 }

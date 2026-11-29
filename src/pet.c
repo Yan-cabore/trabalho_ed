@@ -4,16 +4,8 @@
 
 #include "pet.h"
 #include "pessoa.h"
-#include "arvore_pet.h" // Necessário para usar a árvore de pets aqui dentro
-#include "arvore_tipo_pet.h" // Necessário para usar a árvore de tipo de pet aqui dentro
-
-// =============================================================
-// SEÇÃO 1: MÓDULO TIPO_PET
-// =============================================================
-
-// -------------------------------------------------------------
-// Inicialização e Busca
-// -------------------------------------------------------------
+#include "arvore_pet.h"
+#include "arvore_tipo_pet.h"
 
 NoTipoPet* criar_lista_tipo_pet(void) {
     return NULL;
@@ -33,16 +25,11 @@ NoTipoPet* buscar_tipo_pet_por_codigo(NoTipoPet *head, int codigo) {
     return NULL;
 }
 
-// -------------------------------------------------------------
-// Operações da Lista Duplamente Encadeada
-// -------------------------------------------------------------
-
 int inserir_tipo_pet(NoTipoPet **head, TipoPet tp) {
     if (head == NULL) {
         return 0;
     }
 
-    // Regra de Negócio: Código único
     if (buscar_tipo_pet_por_codigo(*head, tp.codigo) != NULL) {
         printf("Erro: Ja existe um Tipo de Pet cadastrado com o codigo %d.\n", tp.codigo);
         return 0;
@@ -90,23 +77,18 @@ int atualizar_tipo_pet(NoTipoPet *head, TipoPet tp) {
     return 1;
 }
 
-// -------------------------------------------------------------
-// Integridade Referencial
-// -------------------------------------------------------------
-
-// Verifica se existe algum pet vinculado a esse tipo antes de remover
 int possui_pets_com_tipo(NoPet *head_pet, int codigo_tipo_pet) {
     NoPet *atual = head_pet;
 
     while (atual != NULL) {
         if (atual->info.codigo_tipo_pet == codigo_tipo_pet) {
-            return 1; // Encontrou pet associado
+            return 1;
         }
 
         atual = atual->prox;
     }
 
-    return 0; // Nenhum pet associado
+    return 0;
 }
 
 int remover_tipo_pet(NoTipoPet **head, int codigo, NoPet *head_pet) {
@@ -121,7 +103,6 @@ int remover_tipo_pet(NoTipoPet **head, int codigo, NoPet *head_pet) {
         return 0;
     }
 
-    // Regra de Integridade: Impedir remocao se houver pets desse tipo
     if (possui_pets_com_tipo(head_pet, codigo)) {
         printf("Erro de Integridade: Nao e possivel remover o TipoPet (%d) pois existem pet(s) cadastrados com este tipo.\n", codigo);
         return 0;
@@ -141,10 +122,6 @@ int remover_tipo_pet(NoTipoPet **head, int codigo, NoPet *head_pet) {
 
     return 1;
 }
-
-// -------------------------------------------------------------
-// Exibição e Liberação de Memória
-// -------------------------------------------------------------
 
 void exibir_tipos_pet(NoTipoPet *head) {
     NoTipoPet *atual = head;
@@ -182,10 +159,6 @@ void liberar_lista_tipo_pet(NoTipoPet **head) {
 
     *head = NULL;
 }
-
-// -------------------------------------------------------------
-// Persistência em Arquivo
-// -------------------------------------------------------------
 
 int carregar_tipos_pet_arquivo(NoTipoPet **head, const char *filepath) {
     FILE *arq = fopen(filepath, "r");
@@ -237,18 +210,15 @@ int salvar_tipos_pet_arquivo(NoTipoPet *head, const char *filepath) {
     return 1;
 }
 
-//  função de listagem ordenada de tipos de pet via árvore binária
 void processar_select_tipo_pet_order_by_descricao(NoTipoPet *head_tipo_pet) {
     NoArvoreTipoPet *raiz = NULL;
     NoTipoPet *atual = head_tipo_pet;
 
-    // 1. Percorre a lista encadeada de tipos de pet e insere na árvore
     while (atual != NULL) {
         raiz = inserir_arvore_tipo_pet(raiz, atual->info);
         atual = atual->prox;
     }
 
-    // 2. Exibe os dados ordenados alfabeticamente pela descrição do tipo de pet
     printf("\n--- TIPOS DE PET ORDENADOS POR DESCRIÇÃO (ÁRVORE BINÁRIA) ---\n");
     if (raiz == NULL) {
         printf("Nenhum tipo de pet cadastrado.\n");
@@ -257,17 +227,8 @@ void processar_select_tipo_pet_order_by_descricao(NoTipoPet *head_tipo_pet) {
     }
     printf("--------------------------------------------------------------\n");
 
-    // 3. Libera a árvore da memória (a lista encadeada original permanece intacta)
     liberar_arvore_tipo_pet(raiz);
 }
-
-// =============================================================
-// SEÇÃO 2: MÓDULO PET
-// =============================================================
-
-// -------------------------------------------------------------
-// Inicialização e Busca
-// -------------------------------------------------------------
 
 NoPet* criar_lista_pet(void) {
     return NULL;
@@ -287,47 +248,35 @@ NoPet* buscar_pet_por_codigo(NoPet *head, int codigo) {
     return NULL;
 }
 
-// -------------------------------------------------------------
-// Integridade Referencial
-// -------------------------------------------------------------
-
-// Utilizada no arquivo pessoa.c para evitar remocao de dona/dono com pets
 int possui_pets_associados(NoPet *head_pet, int codigo_pes) {
     NoPet *atual = head_pet;
 
     while (atual != NULL) {
         if (atual->info.codigo_pes == codigo_pes) {
-            return 1; // Encontrou pet pertencente a essa pessoa
+            return 1;
         }
 
         atual = atual->prox;
     }
 
-    return 0; // Nenhum pet encontrado para essa pessoa
+    return 0;
 }
-
-// -------------------------------------------------------------
-// Operações da Lista Duplamente Encadeada
-// -------------------------------------------------------------
 
 int inserir_pet(NoPet **head_pet, Pet p, NoPessoa *head_pessoa, NoTipoPet *head_tipo) {
     if (head_pet == NULL) {
         return 0;
     }
 
-    // Regra de Negocio 1: Codigo de Pet unico
     if (buscar_pet_por_codigo(*head_pet, p.codigo) != NULL) {
         printf("Erro: Ja existe um Pet cadastrado com o codigo %d.\n", p.codigo);
         return 0;
     }
 
-    // Regra de Negocio 2 (Chave Estrangeira): Valida se a pessoa dona existe
     if (buscar_pessoa_por_codigo(head_pessoa, p.codigo_pes) == NULL) {
         printf("Erro de Integridade: Pessoa com codigo %d nao existe.\n", p.codigo_pes);
         return 0;
     }
 
-    // Regra de Negocio 3 (Chave Estrangeira): Valida se o TipoPet existe
     if (buscar_tipo_pet_por_codigo(head_tipo, p.codigo_tipo_pet) == NULL) {
         printf("Erro de Integridade: TipoPet com codigo %d nao existe.\n", p.codigo_tipo_pet);
         return 0;
@@ -368,7 +317,6 @@ int atualizar_pet(NoPet *head_pet, Pet p, NoPessoa *head_pessoa, NoTipoPet *head
         return 0;
     }
 
-    // Se alterou o dono, valida a nova chave estrangeira
     if (p.codigo_pes > 0 && p.codigo_pes != no->info.codigo_pes) {
         if (buscar_pessoa_por_codigo(head_pessoa, p.codigo_pes) == NULL) {
             printf("Erro de Integridade: Pessoa com codigo %d nao existe.\n", p.codigo_pes);
@@ -378,7 +326,6 @@ int atualizar_pet(NoPet *head_pet, Pet p, NoPessoa *head_pessoa, NoTipoPet *head
         no->info.codigo_pes = p.codigo_pes;
     }
 
-    // Se alterou o tipo de pet, valida a nova chave estrangeira
     if (p.codigo_tipo_pet > 0 && p.codigo_tipo_pet != no->info.codigo_tipo_pet) {
         if (buscar_tipo_pet_por_codigo(head_tipo, p.codigo_tipo_pet) == NULL) {
             printf("Erro de Integridade: TipoPet com codigo %d nao existe.\n", p.codigo_tipo_pet);
@@ -422,10 +369,6 @@ int remover_pet(NoPet **head, int codigo) {
     return 1;
 }
 
-// -------------------------------------------------------------
-// Exibição e Liberação de Memória
-// -------------------------------------------------------------
-
 void exibir_pets(NoPet *head) {
     NoPet *atual = head;
 
@@ -465,10 +408,6 @@ void liberar_lista_pet(NoPet **head) {
     *head = NULL;
 }
 
-// -------------------------------------------------------------
-// Persistência em Arquivo
-// -------------------------------------------------------------
-
 int carregar_pets_arquivo(NoPet **head, const char *filepath) {
     FILE *arq = fopen(filepath, "r");
 
@@ -492,7 +431,6 @@ int carregar_pets_arquivo(NoPet **head, const char *filepath) {
                    p.nome,
                    &p.codigo_tipo_pet) == 4) {
 
-            // Insere diretamente sem re-validar chaves durante o carregamento de arquivo
             NoPet *novo = (NoPet*) malloc(sizeof(NoPet));
 
             if (novo != NULL) {
@@ -546,18 +484,15 @@ int salvar_pets_arquivo(NoPet *head, const char *filepath) {
     return 1;
 }
 
-//  função de listagem ordenada de pets via árvore binária
 void processar_select_pet_order_by_nome(NoPet *head_pet) {
     NoArvorePet *raiz = NULL;
     NoPet *atual = head_pet;
 
-    // 1. Percorre a lista duplamente encadeada de pets e insere na árvore
     while (atual != NULL) {
         raiz = inserir_arvore_pet(raiz, atual->info);
         atual = atual->prox;
     }
 
-    // 2. Exibe os dados ordenados alfabeticamente pelo nome do pet
     printf("\n--- PETS ORDENADOS POR NOME (ÁRVORE BINÁRIA) ---\n");
     if (raiz == NULL) {
         printf("Nenhum pet cadastrado.\n");
@@ -566,6 +501,5 @@ void processar_select_pet_order_by_nome(NoPet *head_pet) {
     }
     printf("----------------------------------------------\n");
 
-    // 3. Libera a árvore da memória (a lista encadeada original permanece intacta)
     liberar_arvore_pet(raiz);
 }
