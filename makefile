@@ -8,11 +8,13 @@ TARGET := programa
 SRCS := \
 	src/main.c \
 	src/pessoa.c \
+	src/tipo_pet.c \
 	src/pet.c \
-	src/comando.c \
-	src/arvore_pessoa.c \
-	src/arvore_pet.c \
-	src/arvore_tipo_pet.c
+	src/parser.c \
+	src/fila.c \
+	src/executor.c \
+	src/arvore.c \
+	src/hash.c
 OBJS := $(SRCS:.c=.o)
 DEPS := $(OBJS:.o=.d)
 

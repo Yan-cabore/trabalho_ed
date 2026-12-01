@@ -2,20 +2,11 @@
 #define PET_H
 
 #include "pessoa.h"
+#include "tipo_pet.h"
+#include "hash.h"
+#include "persistencia.h"
 
-#define MAX_STRING 100
-
-typedef struct tipo_pet {
-    int codigo;
-    char descricao[MAX_STRING];
-} TipoPet;
-
-typedef struct no_tipo_pet {
-    TipoPet info;
-    struct no_tipo_pet *ant;
-    struct no_tipo_pet *prox;
-} NoTipoPet;
-
+/* Registro do pet; os códigos de pessoa e tipo são referências obrigatórias. */
 typedef struct pet {
     int codigo;
     int codigo_pes;
@@ -23,52 +14,53 @@ typedef struct pet {
     int codigo_tipo_pet;
 } Pet;
 
+/* Nó da lista duplamente encadeada de pets. */
 typedef struct no_pet {
-    Pet info;
+    Pet registro;
     struct no_pet *ant;
     struct no_pet *prox;
 } NoPet;
 
-NoTipoPet* criar_lista_tipo_pet(void);
-
-int inserir_tipo_pet(NoTipoPet **head, TipoPet tp);
-
-NoTipoPet* buscar_tipo_pet_por_codigo(NoTipoPet *head, int codigo);
-
-int atualizar_tipo_pet(NoTipoPet *head, TipoPet tp);
-
-int remover_tipo_pet(NoTipoPet **head, int codigo, NoPet *head_pet);
-
-void exibir_tipos_pet(NoTipoPet *head);
-
-void liberar_lista_tipo_pet(NoTipoPet **head);
-
-int carregar_tipos_pet_arquivo(NoTipoPet **head, const char *filepath);
-
-int salvar_tipos_pet_arquivo(NoTipoPet *head, const char *filepath);
-
-void processar_select_tipo_pet_order_by_descricao(NoTipoPet *head_tipo_pet);
-
-NoPet* criar_lista_pet(void);
-
-int inserir_pet(NoPet **head_pet, Pet p, NoPessoa *head_pessoa, NoTipoPet *head_tipo);
-
-NoPet* buscar_pet_por_codigo(NoPet *head, int codigo);
-
-int atualizar_pet(NoPet *head_pet, Pet p, NoPessoa *head_pessoa, NoTipoPet *head_tipo);
-
-int remover_pet(NoPet **head, int codigo);
-
-int possui_pets_associados(NoPet *head_pet, int codigo_pes);
-
-void exibir_pets(NoPet *head);
-
-void liberar_lista_pet(NoPet **head);
-
-int carregar_pets_arquivo(NoPet **head, const char *filepath);
-
-int salvar_pets_arquivo(NoPet *head, const char *filepath);
-
-void processar_select_pet_order_by_nome(NoPet *head_pet);
+/* Cadastro, busca, alteração e remoção de pets. */
+NoPet *criar_lista_pet(void);
+NoPet *buscar_pet_por_codigo(
+    NoPet *cabeca, const IndicesHash *indices, int codigo
+);
+/* A inserção valida unicidade do código e existência de dono/tipo. */
+int inserir_pet(
+    NoPet **cabeca_pets,
+    IndicesHash *indices,
+    Pet pet
+);
+/* A atualização valida cada nova referência antes de alterar o registro. */
+int atualizar_pet(
+    NoPet *cabeca_pets,
+    const IndicesHash *indices,
+    Pet pet,
+    int alterar_nome,
+    int alterar_codigo_pes,
+    int alterar_codigo_tipo
+);
+int remover_pet(NoPet **cabeca, IndicesHash *indices, int codigo);
+int possui_pets_associados(NoPet *cabeca_pets, int codigo_pes);
+void exibir_pets(NoPet *cabeca);
+void exibir_pet_por_codigo(
+    NoPet *cabeca, const IndicesHash *indices, int codigo
+);
+void liberar_lista_pet(NoPet **cabeca);
+int importar_pets_texto(
+    NoPet **cabeca,
+    IndicesHash *indices,
+    const char *caminho_arquivo
+);
+ResultadoCargaBinaria carregar_pets_binario(
+    NoPet **cabeca,
+    IndicesHash *indices,
+    const char *caminho_arquivo
+);
+int salvar_pets_binario(NoPet *cabeca, const char *caminho_arquivo);
+void processar_select_pet_order_by_nome(
+    NoPet *cabeca, int filtrar_por_codigo, int codigo
+);
 
 #endif

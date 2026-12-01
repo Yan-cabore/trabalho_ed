@@ -1,11 +1,12 @@
 #ifndef COMANDO_H
 #define COMANDO_H
 
-#include "pessoa.h"
 #include "pet.h"
 
+/* Limite do texto SQL-like original guardado em cada comando. */
 #define MAX_SQL 512
 
+/* O que fazer com a entidade: inserir, alterar, remover ou consultar. */
 typedef enum {
     OP_INVALIDA = 0,
     OP_INSERT,
@@ -14,6 +15,7 @@ typedef enum {
     OP_SELECT
 } TipoOperacao;
 
+/* Em qual lista a operação será executada. */
 typedef enum {
     ENT_DESCONHECIDA = 0,
     ENT_PESSOA,
@@ -21,14 +23,28 @@ typedef enum {
     ENT_PET
 } EntidadeAlvo;
 
+/* Campo usado para ordenar uma consulta; NONE significa sem ORDER BY. */
+typedef enum {
+    ORDENACAO_NENHUMA = 0,
+    ORDENACAO_NOME,
+    ORDENACAO_DESCRICAO
+} CampoOrdenacao;
+
+/*
+ * Comando é a representação estruturada de uma linha SQL-like.
+ * Os campos has_* distinguem valor omitido de valor numérico/textual zero.
+ */
 typedef struct comando {
     TipoOperacao op;
     EntidadeAlvo entidade;
     char sql_original[MAX_SQL];
-    int order_by_nome;
+    CampoOrdenacao ordenacao;
+    unsigned long ordem_script; /* Posição original no script, usada após a triagem. */
     int codigo;
     int codigo_pes;
     int codigo_tipo_pet;
+    int tem_filtro_codigo; /* Indica se SELECT tem WHERE codigo = ... */
+    int codigo_filtro;
     int has_nome;
     int has_fone;
     int has_data_nascimento;
@@ -42,37 +58,5 @@ typedef struct comando {
     char endereco[MAX_STRING];
     char descricao[MAX_STRING];
 } Comando;
-
-typedef struct no_comando {
-    Comando info;
-    struct no_comando *prox;
-} NoComando;
-
-typedef struct fila_comando {
-    NoComando *inicio;
-    NoComando *fim;
-    int quantidade;
-} FilaComando;
-
-FilaComando *criar_fila(void);
-int fila_vazia(const FilaComando *fila);
-int enfileirar(FilaComando *fila, Comando comando);
-int desenfileirar(FilaComando *fila, Comando *comando_saida);
-void liberar_fila(FilaComando *fila);
-
-int parse_comando_sql(const char *linha_sql, Comando *comando_saida);
-int ler_script_arquivo(const char *caminho, FilaComando *fila_geral);
-void triar_fila_geral(
-    FilaComando *geral,
-    FilaComando *fila_pessoa,
-    FilaComando *fila_tipo_pet,
-    FilaComando *fila_pet
-);
-void executar_fila_especifica(
-    FilaComando *fila,
-    NoPessoa **pessoas,
-    NoTipoPet **tipos_pet,
-    NoPet **pets
-);
 
 #endif
