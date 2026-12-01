@@ -4,7 +4,6 @@
 #include "executor.h"
 #include "tipo_pet.h"
 
-/* Converte o comando estruturado em uma chamada ao módulo da entidade. */
 static void executar_comando(
     const Comando *comando,
     NoPessoa **pessoas,
@@ -17,7 +16,6 @@ static void executar_comando(
         putchar('\n');
     }
 
-    /* A entidade escolhe a lista; a operação escolhe a ação nessa lista. */
     switch (comando->entidade) {
         case ENT_PESSOA:
             if (comando->op == OP_INSERT) {
@@ -155,10 +153,6 @@ void executar_filas_especificas(
 ) {
     FilaComando *filas[] = {fila_pessoas, fila_tipos_pet, fila_pets};
 
-    /*
-     * As filas são específicas por entidade, mas ordem_script permite
-     * preservar a sequência global e as dependências entre comandos.
-     */
     while (!fila_vazia(fila_pessoas) ||
            !fila_vazia(fila_tipos_pet) ||
            !fila_vazia(fila_pets)) {
@@ -166,7 +160,6 @@ void executar_filas_especificas(
         Comando menor_ordem;
         int encontrou = 0;
 
-        /* Olha apenas a frente de cada fila e escolhe a mais antiga. */
         for (size_t i = 0; i < sizeof(filas) / sizeof(filas[0]); i++) {
             Comando frente;
             if (consultar_inicio(filas[i], &frente) &&

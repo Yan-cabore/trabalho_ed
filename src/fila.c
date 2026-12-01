@@ -3,7 +3,6 @@
 
 #include "fila.h"
 
-/* A fila vazia tem inicio e fim NULL. */
 FilaComando *criar_fila(void) {
     FilaComando *fila = malloc(sizeof(*fila));
     if (fila != NULL) {
@@ -31,7 +30,6 @@ int enfileirar(FilaComando *fila, Comando comando) {
     novo_no->comando = comando;
     novo_no->prox = NULL;
 
-    /* Se estava vazia, o nó é início; senão, liga-o depois do antigo fim. */
     if (fila->fim == NULL) {
         fila->inicio = novo_no;
     } else {
@@ -50,7 +48,6 @@ int consultar_inicio(const FilaComando *fila, Comando *comando_saida) {
     return 1;
 }
 
-/* Remove o nó da frente; a cópia do comando sobrevive ao nó liberado. */
 int desenfileirar(FilaComando *fila, Comando *comando_saida) {
     if (fila_vazia(fila)) {
         return 0;
@@ -87,7 +84,6 @@ int triar_fila_geral(
 ) {
     Comando comando;
 
-    /* Cada operação sai da fila geral e entra na fila da sua entidade. */
     while (desenfileirar(geral, &comando)) {
         FilaComando *destino;
 

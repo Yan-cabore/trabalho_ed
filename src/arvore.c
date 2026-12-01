@@ -4,7 +4,6 @@
 
 #include "arvore.h"
 
-/* Insere pela chave; nomes iguais ficam na subárvore direita. */
 NoArvore *inserir_arvore(NoArvore *raiz, const char *chave, const char *linha) {
     if (raiz == NULL) {
         NoArvore *novo_no = malloc(sizeof(*novo_no));
@@ -34,7 +33,6 @@ NoArvore *inserir_arvore(NoArvore *raiz, const char *chave, const char *linha) {
     return raiz;
 }
 
-/* Percurso em ordem: esquerda, nó, direita — produz a saída ordenada. */
 void exibir_arvore_em_ordem(NoArvore *raiz) {
     if (raiz == NULL) {
         return;
@@ -45,7 +43,6 @@ void exibir_arvore_em_ordem(NoArvore *raiz) {
     exibir_arvore_em_ordem(raiz->dir);
 }
 
-/* Liberação em pós-ordem para não perder os ponteiros dos filhos. */
 void liberar_arvore(NoArvore *raiz) {
     if (raiz == NULL) {
         return;

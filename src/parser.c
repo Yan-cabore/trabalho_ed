@@ -11,11 +11,6 @@
 #define MAX_COLUNAS_COMANDO 8
 #define TAM_NOME_COLUNA 32
 
-/*
- * Cursor percorre a linha sem criar cópias de cada token.
- * O parser consome palavra por palavra e só preenche Comando ao reconhecer
- * uma das formas SQL-like aceitas pelo trabalho.
- */
 typedef struct {
     const char *posicao;
 } CursorSql;
@@ -43,10 +38,6 @@ static void pular_espacos(CursorSql *cursor) {
     }
 }
 
-/*
- * Consome uma palavra reservada sem diferenciar maiúsculas de minúsculas.
- * A fronteira impede, por exemplo, aceitar INSERTION como INSERT.
- */
 static int consumir_palavra(CursorSql *cursor, const char *palavra) {
     size_t tamanho = strlen(palavra);
     char seguinte;
@@ -113,7 +104,6 @@ static int ler_inteiro(CursorSql *cursor, int *destino) {
     return 1;
 }
 
-/* Lê texto entre aspas simples; '' dentro do valor representa uma aspa. */
 static int ler_texto_entre_aspas(
     CursorSql *cursor,
     char *destino,
@@ -152,7 +142,6 @@ static int ler_texto_entre_aspas(
     return 0;
 }
 
-/* Lê um número ou texto entre aspas, preservando espaços e vírgulas do texto. */
 static int ler_valor(CursorSql *cursor, ValorSql *valor) {
     memset(valor, 0, sizeof(*valor));
     pular_espacos(cursor);
@@ -185,7 +174,7 @@ static int ler_lista_colunas(
     size_t capacidade,
     size_t *quantidade
 ) {
-    /* Guarda os nomes para associar cada valor à coluna correta. */
+
     *quantidade = 0;
     if (!consumir_simbolo(cursor, '(')) {
         return 0;
@@ -209,7 +198,7 @@ static int ler_lista_valores(
     size_t capacidade,
     size_t *quantidade
 ) {
-    /* Valores ficam separados da lista de colunas até a etapa de mapeamento. */
+
     *quantidade = 0;
     if (!consumir_simbolo(cursor, '(')) {
         return 0;
@@ -241,7 +230,7 @@ static int atribuir_insercao(
     const ValorSql *valor,
     unsigned int *campos_preenchidos
 ) {
-    /* Traduz o nome da coluna para o campo correspondente de Comando. */
+
     unsigned int campo;
 
     if (strcasecmp(coluna, "codigo") == 0) {
@@ -315,7 +304,7 @@ static int campo_de_atualizacao(
     const char *coluna,
     const ValorSql *valor
 ) {
-    /* Campos não informados continuam com has_* falso e não serão alterados. */
+
     if (comando->entidade == ENT_PESSOA) {
         if (strcasecmp(coluna, "nome") == 0 && valor->eh_texto &&
             valor->texto[0] != '\0') {
@@ -411,7 +400,6 @@ static int parse_insert(CursorSql *cursor, Comando *comando) {
         return 0;
     }
 
-    /* A associação é pelo nome da coluna, portanto a ordem pode variar. */
     for (size_t i = 0; i < quantidade_colunas; i++) {
         if (!atribuir_insercao(comando, colunas[i], &valores[i], &campos)) {
             return 0;
@@ -435,7 +423,6 @@ static int parse_insert(CursorSql *cursor, Comando *comando) {
     }
 }
 
-/* Lê o campo e o valor após o token WHERE já ter sido consumido. */
 static int ler_filtro_codigo(CursorSql *cursor, Comando *comando) {
     char campo[TAM_NOME_COLUNA];
 
@@ -466,7 +453,6 @@ static int parse_select(CursorSql *cursor, Comando *comando) {
         return 0;
     }
 
-    /* Primeiro aplica o filtro; depois, opcionalmente, registra a ordenação. */
     if (consumir_palavra(cursor, "WHERE") &&
         !ler_filtro_codigo(cursor, comando)) {
         return 0;
@@ -563,7 +549,6 @@ int parse_comando_sql(const char *linha_sql, Comando *comando_saida) {
         return 0;
     }
 
-    /* Evita que valores de um comando anterior contaminem este resultado. */
     memset(comando_saida, 0, sizeof(*comando_saida));
     snprintf(comando_saida->sql_original,
              sizeof(comando_saida->sql_original), "%s", linha_sql);
@@ -610,7 +595,6 @@ int ler_script_arquivo(const char *caminho, FilaComando *fila_geral) {
         return 0;
     }
 
-    /* Cada instrução ocupa uma linha; comandos inválidos são reportados e pulados. */
     while (fgets(linha, sizeof(linha), arquivo) != NULL) {
         numero_linha++;
         if (strchr(linha, '\n') == NULL && !feof(arquivo)) {

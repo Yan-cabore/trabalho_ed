@@ -61,12 +61,10 @@ static void exibir_pessoa(const Pessoa *pessoa) {
            pessoa->data_nascimento, pessoa->endereco);
 }
 
-/* Uma lista vazia é representada por uma cabeça NULL. */
 NoPessoa* criar_lista_pessoa(void) {
     return NULL;
 }
 
-/* Busca linear usada por duplicidade, atualização, remoção e WHERE codigo. */
 NoPessoa* buscar_pessoa_por_codigo(
     NoPessoa *cabeca,
     const IndicesHash *indices,
@@ -126,7 +124,6 @@ int validar_data_nascimento(const char *data) {
     return dia >= 1 && dia <= dias_no_mes;
 }
 
-/* Valida campos obrigatórios, data e unicidade antes de alocar o nó. */
 int inserir_pessoa(
     NoPessoa **cabeca,
     IndicesHash *indices,
@@ -200,7 +197,6 @@ int atualizar_pessoa(
         return 0;
     }
 
-    /* Valida tudo antes de mudar qualquer campo para evitar atualização parcial. */
     if (alterar_nome && pessoa_registro.nome[0] == '\0') {
         printf("Erro: nome da pessoa nao pode ficar vazio.\n");
         return 0;
@@ -248,7 +244,6 @@ int remover_pessoa(
         return 0;
     }
 
-    /* A chave estrangeira impede remover a pessoa enquanto houver pets ligados. */
     if (possui_pets_associados(cabeca_pets, codigo)) {
         printf("Erro de Integridade: Nao e possivel remover a pessoa (%d) pois ela possui pet(s) associado(s).\n", codigo);
         return 0;
@@ -339,7 +334,6 @@ int importar_pessoas_texto(
     char linha[512];
     unsigned long numero_linha = 0;
 
-    /* Separar por ';' preserva campos opcionais vazios, como telefone. */
     while (fgets(linha, sizeof(linha), arquivo) != NULL) {
         char *campos[5];
         Pessoa pessoa = {0};
@@ -421,7 +415,7 @@ int salvar_pessoas_binario(NoPessoa *cabeca, const char *caminho_arquivo) {
     int sucesso = 1;
     for (NoPessoa *no_atual = cabeca; no_atual != NULL;
          no_atual = no_atual->prox) {
-        /* Grava Pessoa, nao NoPessoa: ant/prox sao enderecos temporarios. */
+
         if (fwrite(&no_atual->registro, sizeof(Pessoa), 1, arquivo) != 1) {
             sucesso = 0;
             break;
@@ -442,7 +436,6 @@ void processar_select_pessoa_order_by_nome(
     NoArvore *raiz = NULL;
     NoPessoa *no_atual = cabeca_pessoas;
 
-    /* Copia apenas os resultados filtrados para a BST temporária. */
     while (no_atual != NULL) {
         if (!filtrar_por_codigo || no_atual->registro.codigo == codigo) {
             char linha[ARVORE_MAX_LINHA];

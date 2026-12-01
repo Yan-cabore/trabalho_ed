@@ -56,12 +56,10 @@ static void exibir_pet(const Pet *pet) {
            pet->codigo, pet->codigo_pes, pet->nome, pet->codigo_tipo_pet);
 }
 
-/* A lista vazia é representada por NULL. */
 NoPet* criar_lista_pet(void) {
     return NULL;
 }
 
-/* Busca linear por código; usada em CRUD e no SELECT filtrado. */
 NoPet* buscar_pet_por_codigo(
     NoPet *cabeca, const IndicesHash *indices, int codigo
 ) {
@@ -101,7 +99,7 @@ int inserir_pet(
     IndicesHash *indices,
     Pet pet_registro
 ) {
-    /* Confere unicidade e as duas referências antes de criar o nó. */
+
     if (cabeca_pets == NULL || indices == NULL ||
         pet_registro.nome[0] == '\0') {
         printf("Erro: nome do pet e obrigatorio.\n");
@@ -178,7 +176,6 @@ int atualizar_pet(
         return 0;
     }
 
-    /* Todas as referências novas são validadas antes de alterar o registro. */
     if (alterar_nome && pet_registro.nome[0] == '\0') {
         printf("Erro: o nome do pet nao pode ficar vazio.\n");
         return 0;
@@ -310,7 +307,6 @@ int importar_pets_texto(
     char linha[512];
     unsigned long numero_linha = 0;
 
-    /* O carregamento usa inserir_pet para reaplicar unicidade e integridade. */
     while (fgets(linha, sizeof(linha), arquivo) != NULL) {
         char *campos[4];
         Pet pet = {0};
@@ -410,7 +406,6 @@ void processar_select_pet_order_by_nome(
     NoArvore *raiz = NULL;
     NoPet *no_atual = cabeca_pets;
 
-    /* A BST temporária recebe apenas os pets correspondentes ao filtro. */
     while (no_atual != NULL) {
         if (!filtrar_por_codigo || no_atual->registro.codigo == codigo) {
             char linha[ARVORE_MAX_LINHA];

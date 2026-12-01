@@ -12,7 +12,6 @@
 #include "pet.h"
 #include "tipo_pet.h"
 
-/* Caminhos relativos ao diretório de execução do programa. */
 #define ARQ_PESSOA_BIN "data/pessoa.dat"
 #define ARQ_TIPO_PET_BIN "data/tipo_pet.dat"
 #define ARQ_PET_BIN "data/pet.dat"
@@ -21,11 +20,9 @@
 #define ARQ_PET_TEXTO "data/pet.txt"
 #define ARQ_SCRIPT "data/script.sql"
 
-/* Valores internos usados para distinguir entrada inválida de EOF. */
 #define OPCAO_INVALIDA (-1)
 #define OPCAO_FIM_ENTRADA (-2)
 
-/* Mantém juntas as cabeças das três listas usadas pela aplicação. */
 typedef struct {
     NoPessoa *pessoas;
     NoTipoPet *tipos_pet;
@@ -33,10 +30,6 @@ typedef struct {
     IndicesHash indices;
 } DadosAplicacao;
 
-/*
- * Lê uma linha sem deixar o restante de uma entrada grande no stdin.
- * Retorna 1 para linha válida, 0 para EOF e -1 para linha longa demais.
- */
 static int ler_linha(char *buffer, size_t capacidade) {
     size_t tamanho;
     int caractere;
@@ -75,7 +68,6 @@ static void exibir_menu(void) {
     printf("Escolha uma opcao: ");
 }
 
-/* Converte o texto digitado no menu para uma opção de 0 a 4. */
 static int ler_opcao_menu(void) {
     char linha[64];
     char *fim;
@@ -103,7 +95,6 @@ static int ler_opcao_menu(void) {
     return (int)opcao;
 }
 
-/* Cria listas vazias e carrega os registros persistidos em seus arquivos. */
 static int carregar_dados(DadosAplicacao *dados) {
     ResultadoCargaBinaria resultado;
 
@@ -160,16 +151,14 @@ static int carregar_dados(DadosAplicacao *dados) {
     return 1;
 }
 
-/* Libera os nós das três listas ao encerrar o programa. */
 static void liberar_dados(DadosAplicacao *dados) {
-    /* Os índices guardam ponteiros para nós; liberamos primeiro as entradas. */
+
     indices_hash_destruir(&dados->indices);
     liberar_lista_pessoa(&dados->pessoas);
     liberar_lista_tipo_pet(&dados->tipos_pet);
     liberar_lista_pet(&dados->pets);
 }
 
-/* Salva todas as listas, tentando cada arquivo mesmo se outro falhar. */
 static int salvar_dados(const DadosAplicacao *dados) {
     int sucesso = 1;
 
@@ -195,10 +184,6 @@ static int salvar_dados(const DadosAplicacao *dados) {
     return sucesso;
 }
 
-/*
- * Lê comandos para uma fila geral, separa-os por entidade e executa as três
- * filas preservando a ordem original pelo campo ordem_script.
- */
 static void processar_script(DadosAplicacao *dados) {
     FilaComando *geral = criar_fila();
     FilaComando *pessoas = criar_fila();
@@ -229,7 +214,6 @@ static void processar_script(DadosAplicacao *dados) {
     liberar_fila(pets);
 }
 
-/* O modo interativo usa o mesmo fluxo de filas para uma única instrução. */
 static void processar_comando_interativo(DadosAplicacao *dados) {
     char linha[MAX_SQL];
     Comando comando;
@@ -282,14 +266,12 @@ static void processar_comando_interativo(DadosAplicacao *dados) {
     liberar_fila(pets);
 }
 
-/* Exibe os registros diretamente das listas, sem ordenação. */
 static void exibir_cadastros(const DadosAplicacao *dados) {
     exibir_pessoas(dados->pessoas);
     exibir_tipos_pet(dados->tipos_pet);
     exibir_pets(dados->pets);
 }
 
-/* Usa uma BST temporária por entidade para apresentar os registros ordenados. */
 static void exibir_cadastros_ordenados(const DadosAplicacao *dados) {
     processar_select_pessoa_order_by_nome(dados->pessoas, 0, 0);
     processar_select_tipo_pet_order_by_descricao(dados->tipos_pet, 0, 0);
@@ -301,7 +283,6 @@ int main(void) {
     int continuar = 1;
     int sucesso = 1;
 
-    /* A carga inicial ocorre antes de aceitar comandos do usuário. */
     if (!carregar_dados(&dados)) {
         liberar_dados(&dados);
         return EXIT_FAILURE;
@@ -313,7 +294,6 @@ int main(void) {
         exibir_menu();
         opcao = ler_opcao_menu();
 
-        /* EOF encerra como a opção 0, salvando os dados antes de sair. */
         if (opcao == OPCAO_FIM_ENTRADA) {
             printf("\nEntrada encerrada; salvando os dados antes de sair.\n");
             opcao = 0;
@@ -321,7 +301,7 @@ int main(void) {
 
         switch (opcao) {
             case 0:
-                /* Persistimos o estado final das listas antes de liberá-las. */
+
                 sucesso = salvar_dados(&dados);
                 continuar = 0;
                 break;

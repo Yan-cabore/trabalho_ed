@@ -56,12 +56,10 @@ static void exibir_tipo_pet(const TipoPet *tipo) {
     printf("Codigo: %d | Descricao: %s\n", tipo->codigo, tipo->descricao);
 }
 
-/* A lista vazia começa sem nó; o primeiro cadastro define a cabeça. */
 NoTipoPet* criar_lista_tipo_pet(void) {
     return NULL;
 }
 
-/* Busca linear pelo código do tipo. */
 NoTipoPet* buscar_tipo_pet_por_codigo(
     NoTipoPet *cabeca, const IndicesHash *indices, int codigo
 ) {
@@ -87,7 +85,7 @@ int inserir_tipo_pet(
     IndicesHash *indices,
     TipoPet tipo_pet_registro
 ) {
-    /* Código único e descrição obrigatória são verificados antes da alocação. */
+
     if (cabeca == NULL || indices == NULL ||
         tipo_pet_registro.descricao[0] == '\0') {
         printf("Erro: descricao do tipo de pet e obrigatoria.\n");
@@ -186,7 +184,6 @@ int remover_tipo_pet(
         return 0;
     }
 
-    /* Não remove o tipo se algum pet ainda o referencia. */
     if (possui_pets_com_tipo(cabeca_pets, codigo)) {
         printf("Erro de Integridade: Nao e possivel remover o TipoPet (%d) pois existem pet(s) cadastrados com este tipo.\n", codigo);
         return 0;
@@ -276,7 +273,6 @@ int importar_tipos_pet_texto(
     char linha[512];
     unsigned long numero_linha = 0;
 
-    /* A divisão conserva descrições vazias para que sejam rejeitadas claramente. */
     while (fgets(linha, sizeof(linha), arquivo) != NULL) {
         char *campos[2];
         TipoPet tipo = {0};
@@ -374,7 +370,6 @@ void processar_select_tipo_pet_order_by_descricao(
     NoArvore *raiz = NULL;
     NoTipoPet *no_atual = cabeca_tipos_pet;
 
-    /* Só os tipos que passam pelo WHERE entram na árvore de ordenação. */
     while (no_atual != NULL) {
         if (!filtrar_por_codigo || no_atual->registro.codigo == codigo) {
             char linha[ARVORE_MAX_LINHA];

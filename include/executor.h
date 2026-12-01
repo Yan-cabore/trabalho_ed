@@ -6,10 +6,6 @@
 #include "pessoa.h"
 #include "pet.h"
 
-/*
- * Executa o próximo comando entre as filas de entidade, escolhendo a menor
- * ordem_script para preservar a sequência global do script.
- */
 void executar_filas_especificas(
     FilaComando *fila_pessoas,
     FilaComando *fila_tipos_pet,

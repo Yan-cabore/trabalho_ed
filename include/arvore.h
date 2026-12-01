@@ -5,10 +5,6 @@
 
 #define ARVORE_MAX_LINHA 512
 
-/*
- * BST temporária para exibição ordenada:
- * chave controla a posição e linha contém o registro já formatado.
- */
 typedef struct no_arvore {
     char chave[MAX_STRING];
     char linha[ARVORE_MAX_LINHA];

@@ -6,7 +6,6 @@
 #include "hash.h"
 #include "persistencia.h"
 
-/* Registro do pet; os códigos de pessoa e tipo são referências obrigatórias. */
 typedef struct pet {
     int codigo;
     int codigo_pes;
@@ -14,25 +13,23 @@ typedef struct pet {
     int codigo_tipo_pet;
 } Pet;
 
-/* Nó da lista duplamente encadeada de pets. */
 typedef struct no_pet {
     Pet registro;
     struct no_pet *ant;
     struct no_pet *prox;
 } NoPet;
 
-/* Cadastro, busca, alteração e remoção de pets. */
 NoPet *criar_lista_pet(void);
 NoPet *buscar_pet_por_codigo(
     NoPet *cabeca, const IndicesHash *indices, int codigo
 );
-/* A inserção valida unicidade do código e existência de dono/tipo. */
+
 int inserir_pet(
     NoPet **cabeca_pets,
     IndicesHash *indices,
     Pet pet
 );
-/* A atualização valida cada nova referência antes de alterar o registro. */
+
 int atualizar_pet(
     NoPet *cabeca_pets,
     const IndicesHash *indices,

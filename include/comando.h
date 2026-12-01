@@ -3,10 +3,8 @@
 
 #include "pet.h"
 
-/* Limite do texto SQL-like original guardado em cada comando. */
 #define MAX_SQL 512
 
-/* O que fazer com a entidade: inserir, alterar, remover ou consultar. */
 typedef enum {
     OP_INVALIDA = 0,
     OP_INSERT,
@@ -15,7 +13,6 @@ typedef enum {
     OP_SELECT
 } TipoOperacao;
 
-/* Em qual lista a operação será executada. */
 typedef enum {
     ENT_DESCONHECIDA = 0,
     ENT_PESSOA,
@@ -23,27 +20,22 @@ typedef enum {
     ENT_PET
 } EntidadeAlvo;
 
-/* Campo usado para ordenar uma consulta; NONE significa sem ORDER BY. */
 typedef enum {
     ORDENACAO_NENHUMA = 0,
     ORDENACAO_NOME,
     ORDENACAO_DESCRICAO
 } CampoOrdenacao;
 
-/*
- * Comando é a representação estruturada de uma linha SQL-like.
- * Os campos has_* distinguem valor omitido de valor numérico/textual zero.
- */
 typedef struct comando {
     TipoOperacao op;
     EntidadeAlvo entidade;
     char sql_original[MAX_SQL];
     CampoOrdenacao ordenacao;
-    unsigned long ordem_script; /* Posição original no script, usada após a triagem. */
+    unsigned long ordem_script;
     int codigo;
     int codigo_pes;
     int codigo_tipo_pet;
-    int tem_filtro_codigo; /* Indica se SELECT tem WHERE codigo = ... */
+    int tem_filtro_codigo;
     int codigo_filtro;
     int has_nome;
     int has_fone;
